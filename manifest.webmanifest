@@ -1,0 +1,11 @@
+{
+  "name": "SRG TO CSV PRO – UNIVERSAL",
+  "short_name": "SRG TO CSV PRO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1020",
+  "theme_color": "#101a31",
+  "description": "Offline-capable SRG mapping to CSV converter",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
