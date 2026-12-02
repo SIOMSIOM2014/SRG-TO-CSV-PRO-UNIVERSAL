@@ -14,16 +14,28 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout the current main branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Download repository source without Git checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_REF: ${{ github.sha }}
+          SITE_DIR: ${{ runner.temp }}/site
+        run: |
+          set -euo pipefail
+          mkdir -p "$SITE_DIR"
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/tarball/$SOURCE_REF" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C "$SITE_DIR"
+          test -s "$SITE_DIR/index.html"
+          echo "Source archive extracted and index.html verified."
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ${{ runner.temp }}/site
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
