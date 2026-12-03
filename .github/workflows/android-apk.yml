@@ -14,9 +14,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      # Download the public source archive instead of git checkout.
+      # This repository currently uses SHA-256 Git object IDs, which
+      # the checkout action's SHA-1 initialized client cannot fetch.
+      - name: Download source archive
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE"
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" \
+            -o /tmp/source.tar.gz
+          tar -xzf /tmp/source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
