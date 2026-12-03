@@ -48,6 +48,22 @@ class MainActivity : Activity() {
         page.addView(status)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(list)
+
+        // Reuse the user's previously granted folder access and scan it on launch.
+        val prefs = getSharedPreferences("srg_file_access", MODE_PRIVATE)
+        val savedSource = prefs.getString("source_tree_uri", null)
+        if (savedSource != null) {
+            try {
+                val uri = Uri.parse(savedSource)
+                sourceRoot = DocumentFile.fromTreeUri(this, uri)
+                if (sourceRoot != null) scan() else chooseFolder(pickSource)
+            } catch (_: Exception) {
+                chooseFolder(pickSource)
+            }
+        } else {
+            status.text = "للبدء، اسمح للتطبيق بمجلد الملفات الذي تريد فحصه."
+            chooseFolder(pickSource)
+        }
     }
 
     private fun addButton(parent: LinearLayout, label: String, action: () -> Unit) {
@@ -68,8 +84,16 @@ class MainActivity : Activity() {
         val flags = data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         contentResolver.takePersistableUriPermission(uri, flags)
         when (requestCode) {
-            pickSource -> { sourceRoot = DocumentFile.fromTreeUri(this, uri); scan() }
-            pickOutput -> { outputRoot = DocumentFile.fromTreeUri(this, uri); status.text = "تم اختيار مجلد الحفظ: ${outputRoot?.name}" }
+            pickSource -> {
+                sourceRoot = DocumentFile.fromTreeUri(this, uri)
+                getSharedPreferences("srg_file_access", MODE_PRIVATE).edit().putString("source_tree_uri", uri.toString()).apply()
+                scan()
+            }
+            pickOutput -> {
+                outputRoot = DocumentFile.fromTreeUri(this, uri)
+                getSharedPreferences("srg_file_access", MODE_PRIVATE).edit().putString("output_tree_uri", uri.toString()).apply()
+                status.text = "تم اختيار مجلد الحفظ: ${outputRoot?.name}"
+            }
         }
     }
 
@@ -138,6 +162,16 @@ class MainActivity : Activity() {
     private fun outputFolder(): DocumentFile? {
         val existing = outputRoot
         if (existing != null && existing.canWrite()) return existing
+        val saved = getSharedPreferences("srg_file_access", MODE_PRIVATE).getString("output_tree_uri", null)
+        if (saved != null) {
+            try {
+                val restored = DocumentFile.fromTreeUri(this, Uri.parse(saved))
+                if (restored != null && restored.canWrite()) {
+                    outputRoot = restored
+                    return restored
+                }
+            } catch (_: Exception) { }
+        }
         val created = getExternalFilesDir("SRG-OUTPUT")?.let { DocumentFile.fromFile(it) }
         return created
     }
