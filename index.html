@@ -71,7 +71,7 @@ async function getArchiveExtractor(){
 async function readAnyFile(file,rows,fields,methods,errors,depth=0,sourceName=''){
  if(depth>4)throw Error('Archive nesting limit exceeded');
  const name=sourceName||file.name||'unnamed',lower=name.toLowerCase();
- if(/\\.(7z|rar|tar|tar\\.gz|tar\\.bz2|tar\\.xz)$/i.test(lower)){
+ if(/\.(7z|rar|tar|tar\.gz|tar\.bz2|tar\.xz)$/i.test(lower)){
    const extractor=await getArchiveExtractor();
    const entries=await extractor.extract(file);
    if(!entries.length){errors.push(name+': archive is empty');return}
