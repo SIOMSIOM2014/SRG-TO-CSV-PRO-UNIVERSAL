@@ -56,29 +56,45 @@ function renderResults(){const box=$('results');if(!outputs.length){box.textCont
 const TEXT_EXT=/\.(srg|txt|csv|tsv|json|jsonl|ndjson|xml|html|htm|css|js|mjs|cjs|ts|jsx|tsx|java|kt|kts|py|rb|php|go|rs|c|h|cpp|hpp|cs|swift|sql|md|markdown|log|ini|cfg|conf|properties|yaml|yml|toml|gradle|mf|map|mapping|pro|sh|bat|ps1|env|dat)$/i;
 function addTextRows(name,text,rows){const lines=String(text).replace(/^\uFEFF/,'').split(/\r\n|\n|\r/);for(let n=0;n<lines.length;n++)rows.push([name,n+1,lines[n]])}
 async function decodeText(buffer){const bytes=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);if(bytes.some((b,i)=>b===0&&i<Math.min(bytes.length,4096)))throw Error('Binary or unsupported file format');const text=new TextDecoder('utf-8',{fatal:false}).decode(bytes);if(text.includes('\uFFFD')&&bytes.length>20)throw Error('File is not readable UTF-8 text');return text}
-let filingInstancePromise=null;
+let archiveModulePromise=null;
 async function getArchiveExtractor(){
- if(filingInstancePromise)return filingInstancePromise;
- filingInstancePromise=new Promise((resolve,reject)=>{
-  if(window.filing&&window.filing.FilingBrowser){try{return resolve(new window.filing.FilingBrowser({wasmUrl:'https://unpkg.com/filing/dist/esm/wasm/archive.wasm'}))}catch(e){return reject(e)}}
-  const script=document.createElement('script');script.src='https://unpkg.com/filing/dist/umd/filing.min.js';script.async=true;
-  script.onload=()=>{try{if(!window.filing||!window.filing.FilingBrowser)throw Error('Archive engine did not initialize');resolve(new window.filing.FilingBrowser({wasmUrl:'https://unpkg.com/filing/dist/esm/wasm/archive.wasm'}))}catch(e){reject(e)}};
-  script.onerror=()=>reject(Error('Could not load 7Z/RAR archive engine. Connect to the internet once and reload.'));
-  document.head.appendChild(script);
- });
- try{return await filingInstancePromise}catch(e){filingInstancePromise=null;throw e}
+ if(archiveModulePromise)return archiveModulePromise;
+ archiveModulePromise=(async()=>{
+   const mod=await import('https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/libarchive.js');
+   if(!mod.Archive)throw Error('Libarchive engine did not expose Archive API');
+   mod.Archive.init({workerUrl:'https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/worker-bundle.js'});
+   return mod.Archive;
+ })();
+ try{return await archiveModulePromise}catch(e){archiveModulePromise=null;throw new Error('Could not load LibArchive WebAssembly engine. Check internet access and reload. '+(e.message||''))}
+}
+async function extractArchiveEntries(file){
+ const Archive=await getArchiveExtractor();
+ const archive=await Archive.open(file);
+ const tree=await archive.extractFiles();
+ const out=[];
+ function walk(node,prefix=''){
+   if(!node||typeof node!=='object')return;
+   if(typeof node.arrayBuffer==='function'&&typeof node.size==='number'){
+     out.push({file:node,path:prefix||node.name||file.name});return;
+   }
+   for(const [key,value] of Object.entries(node)){
+     const path=prefix?prefix+'/'+key:key;
+     if(value&&typeof value.arrayBuffer==='function')out.push({file:value,path});
+     else if(value&&typeof value==='object')walk(value,path);
+   }
+ }
+ walk(tree);
+ return out;
 }
 async function readAnyFile(file,rows,fields,methods,errors,depth=0,sourceName=''){
  if(depth>4)throw Error('Archive nesting limit exceeded');
  const name=sourceName||file.name||'unnamed',lower=name.toLowerCase();
- if(/\.(7z|rar|tar|tar\.gz|tar\.bz2|tar\.xz)$/i.test(lower)){
-   const extractor=await getArchiveExtractor();
-   const entries=await extractor.extract(file);
-   if(!entries.length){errors.push(name+': archive is empty');return}
+ if(/\.(7z|rar|tar|tar\.gz|tar\.bz2|tar\.xz|apk)$/i.test(lower)){
+   const entries=await extractArchiveEntries(file);
+   if(!entries.length){errors.push(name+': archive contains no extractable files');return}
    for(const entry of entries){
-     if(!entry.file)continue;
-     try{await readAnyFile(entry.file,rows,fields,methods,errors,depth+1,entry.pathname||entry.filename||name)}
-     catch(e){errors.push((entry.pathname||entry.filename||name)+': '+(e.message||'could not extract'))}
+     try{await readAnyFile(entry.file,rows,fields,methods,errors,depth+1,entry.path||name)}
+     catch(e){errors.push((entry.path||name)+': '+(e.message||'could not extract'))}
    }
    return;
  }
