@@ -62,7 +62,7 @@ class MainActivity : Activity() {
         root.addView(top, LinearLayout.LayoutParams(-1, 64))
         val back = iconButton("‹", 34) { goBack() }
         top.addView(back, LinearLayout.LayoutParams(42, 48))
-        pathLabel = TextView(this).apply { textColor = white; textSize = 17f; typeface = Typeface.DEFAULT_BOLD; maxLines = 2; setOnClickListener { showStorageHome() } }
+        pathLabel = TextView(this).apply { setTextColor(white); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; maxLines = 2; setOnClickListener { showStorageHome() } }
         top.addView(pathLabel, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(iconButton("⌕", 30) { toggleSearch() })
         top.addView(iconButton(if (gridMode) "☷" else "▤", 25) { gridMode = !gridMode; renderFiles() })
@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         search.addTextChangedListener(SimpleTextWatcher { searchText = it; renderFiles() })
         searchBox.addView(iconButton("×", 24) { search.setText(""); searchBox.visibility = View.GONE })
         root.addView(searchBox)
-        status = TextView(this).apply { textColor = Color.LTGRAY; textSize = 12f; setPadding(16, 7, 16, 7) }
+        status = TextView(this).apply { setTextColor(Color.LTGRAY); textSize = 12f; setPadding(16, 7, 16, 7) }
         root.addView(status)
         scroll = ScrollView(this)
         listing = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -344,10 +344,11 @@ class MainActivity : Activity() {
     }
 
     private fun safeOutput(root: File, path: String): File? {
-        val normalized = path.replace('\\\\', '/')
+        val normalized = path.replace('\\', '/')
         if (normalized.startsWith("/") || normalized.split('/').any { it == ".." || it.isBlank() }) return null
         val target = File(root, normalized).canonicalFile
-        if (!target.toPath().startsWith(root.canonicalFile.toPath())) return null
+        val rootPath = root.canonicalPath.trimEnd(File.separatorChar) + File.separator
+        if (target.canonicalPath != root.canonicalPath && !target.canonicalPath.startsWith(rootPath)) return null
         return target
     }
 
