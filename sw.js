@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'srg-to-csv-pro-universal-v6';
+const CACHE_NAME = 'srg-to-csv-pro-universal-v7';
 const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const requestUrl = new URL(request.url);
-  if (requestUrl.origin !== self.location.origin && requestUrl.hostname === 'cdn.jsdelivr.net') {
+  if (requestUrl.origin !== self.location.origin && ['cdn.jsdelivr.net','unpkg.com'].includes(requestUrl.hostname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
