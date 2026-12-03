@@ -116,7 +116,7 @@ $('convert').onclick=async()=>{
 };
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(prompt){prompt.prompt();await prompt.userChoice;prompt=null;$('install').hidden=true}};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{}));
 setLang('en');
 })();
 </script></body></html>
