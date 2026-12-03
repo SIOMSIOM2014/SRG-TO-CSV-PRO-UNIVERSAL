@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a31"><meta name="description" content="SRG TO CSV PRO – UNIVERSAL offline converter">
+<title>SRG TO CSV PRO – UNIVERSAL</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--panel:#111d34;--line:#29415f;--muted:#9fb1ca;--txt:#edf4ff;--blue:#6ea8ff;--green:#47d7a0;--red:#ff7f8a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#1d3d68 0,transparent 60%),var(--bg);color:var(--txt);font:15px/1.55 system-ui,Arial,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:20px}header,.brand,.tools,.actions,.result{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin-bottom:20px}.brand h1{font-size:clamp(18px,3vw,25px);margin:0}.brand p{margin:2px 0;color:var(--muted);font-size:12px}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#22c5a5);display:grid;place-items:center;font-size:21px;font-weight:900}
+.tools{flex-wrap:wrap}select,button{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#172843;color:var(--txt)}button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:#2869d9;border:0}
+.hero,.card{border:1px solid var(--line);border-radius:18px;background:#111d34;padding:22px}.hero{background:linear-gradient(145deg,#142440,#0e192c);margin-bottom:15px}.hero h2{margin:0 0 6px}.hero p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.card h3{margin:0 0 12px}.drop{border:1.5px dashed #52739d;border-radius:14px;padding:22px;text-align:center;background:#14243d}.drop p{color:var(--muted);margin:5px 0 12px}.actions{justify-content:center;flex-wrap:wrap}.filelist{display:grid;gap:7px;margin-top:12px}.manager-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.manager-actions button{min-height:48px}.section-note{font-size:12px;color:var(--muted);margin:10px 0 0}@media(max-width:420px){.manager-actions{grid-template-columns:1fr}}.file{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#172843;padding:8px 10px;border-radius:9px;overflow-wrap:anywhere}.file small,.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#172843;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:#243550;border-radius:99px;overflow:hidden;margin:13px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#3985ff,#42d6a5)}
+.status{color:var(--muted);min-height:23px;font-size:13px}.ok{color:var(--green)}.err{color:var(--red)}.results{margin-top:15px}.result{justify-content:space-between;background:#172843;border:1px solid #2a4261;border-radius:11px;padding:12px;margin-top:8px}.result small{display:block;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:720px){.wrap{padding:13px}header{align-items:flex-start;flex-direction:column}.tools{width:100%;justify-content:space-between}.grid{grid-template-columns:1fr}.hero,.card{padding:17px}.result{align-items:flex-start;flex-direction:column}.result button{width:100%}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand"><div class="logo">S↦C</div><div><h1>SRG TO CSV PRO – UNIVERSAL</h1><p id="tagline">Professional SRG mapping converter</p></div></div>
+<div class="tools"><select id="lang" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option></select><button id="install" hidden>Install app</button></div></header>
+<section class="hero"><h2 id="headline">Convert SRG mappings into clean CSV files</h2><p id="intro">Choose one or more SRG files. Conversion runs locally on your device. Your files are never uploaded.</p></section>
+<div class="grid"><section class="card"><h3 id="chooseTitle">1. Choose SRG files</h3><div class="drop" id="drop"><strong id="dropTitle">Select or drop data files and ZIP/GZIP/7Z/RAR/TAR archives</strong><p id="dropText">Supports text/data files plus ZIP, GZIP, 7Z, RAR and TAR archives.</p><div class="actions"><button class="primary" id="choose">Choose files</button><button id="folder">Scan folder</button><button id="clear">Clear list</button></div><input id="files" type="file" multiple hidden><input id="folderFiles" type="file" webkitdirectory directory multiple hidden><div class="manager-actions"><button class="primary" id="extract">Extract archives</button><button id="compress">Compress selected files</button></div><p class="section-note" id="managerNote">Choose a folder to scan its files. Android/browser permissions are required; scanning all phone storage in the background is not allowed by the web platform.</p></div><div class="filelist" id="filelist"><span class="muted" id="noFiles">No files selected yet.</span></div></section>
+<section class="card"><h3 id="progressTitle">2. Conversion progress</h3><div class="stats"><div class="stat"><b id="total">0</b><span id="selected">Selected files</span></div><div class="stat"><b id="done">0</b><span id="processed">Processed files</span></div><div class="stat"><b id="fields">0</b><span id="fieldRows">Field rows</span></div><div class="stat"><b id="methods">0</b><span id="methodRows">Method rows</span></div></div><div class="progress"><div class="bar" id="bar"></div></div><div class="status" id="status" role="status" aria-live="polite">Ready. Select SRG files to begin.</div><button class="primary" id="convert" disabled>Convert selected files</button></section></div>
+<section class="card results"><h3 id="resultsTitle">3. Download results</h3><div id="results" class="muted">Converted CSV files will appear here.</div></section>
+<footer>SRG TO CSV PRO – UNIVERSAL · Offline-ready · <span id="privacy">Local processing — files stay on your device.</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const words={
+en:{tagline:'Professional SRG mapping converter',headline:'Convert SRG mappings into clean CSV files',intro:'Choose one or more SRG files. Conversion runs locally on your device. Your files are never uploaded.',chooseTitle:'1. Choose SRG files',dropTitle:'Select or drop data files and ZIP/GZIP/7Z/RAR/TAR archives',dropText:'Supports SRG, TXT, CSV, JSON, XML, LOG, CONFIG and ZIP, GZIP, 7Z, RAR and TAR archives.',choose:'Choose files',folder:'Scan folder',extract:'Extract archives',compress:'Compress selected files',managerNote:'Choose a folder to scan its files. Browser permissions are required; a web app cannot silently scan all phone storage.',clear:'Clear list',noFiles:'No files selected yet.',progressTitle:'2. Conversion progress',selected:'Selected files',processed:'Processed files',fieldRows:'Field rows',methodRows:'Method rows',ready:'Ready. Select SRG files to begin.',convert:'Convert selected files',resultsTitle:'3. Download results',empty:'Converted CSV files will appear here.',privacy:'Local processing — files stay on your device.',install:'Install app',remove:'Remove',download:'Download CSV',working:'Processing',success:'Conversion completed successfully.',failed:'Conversion failed',rows:'rows',none:'No valid FD:/MD: mapping rows found.'},
+ar:{tagline:'أداة احترافية لتحويل خرائط SRG',headline:'حوّل خرائط SRG إلى ملفات CSV منظمة',intro:'اختر ملف SRG واحداً أو عدة ملفات. تتم المعالجة على جهازك ولا يتم رفع ملفاتك إلى أي خادم.',chooseTitle:'1. اختيار ملفات SRG',dropTitle:'اختر ملفات البيانات أو أرشيف ZIP/GZIP/7Z/RAR/TAR',dropText:'يدعم ملفات البيانات النصية وأرشيفات ZIP وGZIP و7Z وRAR وTAR.',choose:'اختيار الملفات',folder:'فحص مجلد',extract:'فك ضغط الأرشيفات',compress:'ضغط الملفات المحددة',managerNote:'اختر مجلداً لفحص ملفاته. يتطلب ذلك إذن المتصفح؛ لا يمكن لتطبيق الويب فحص ذاكرة الهاتف كلها دون إذن.',clear:'مسح القائمة',noFiles:'لم يتم اختيار ملفات بعد.',progressTitle:'2. تقدم التحويل',selected:'الملفات المختارة',processed:'الملفات المعالجة',fieldRows:'صفوف الحقول',methodRows:'صفوف الدوال',ready:'جاهز. اختر ملفات SRG للبدء.',convert:'تحويل الملفات المختارة',resultsTitle:'3. تنزيل النتائج',empty:'ستظهر ملفات CSV المحوّلة هنا.',privacy:'المعالجة محلية — تبقى ملفاتك على جهازك.',install:'تثبيت التطبيق',remove:'إزالة',download:'تنزيل CSV',working:'جارٍ المعالجة',success:'اكتمل التحويل بنجاح.',failed:'فشل التحويل',rows:'صفوف',none:'لم يتم العثور على سجلات FD:/MD: صالحة.'},
+fr:{tagline:'Convertisseur professionnel SRG',headline:'Convertissez les mappings SRG en fichiers CSV',intro:'Choisissez un ou plusieurs fichiers SRG. Le traitement se fait localement. Vos fichiers ne sont jamais envoyés.',chooseTitle:'1. Choisir les fichiers SRG',dropTitle:'Déposez des données ou archives ZIP/GZIP/7Z/RAR/TAR',dropText:'Prend en charge les données texte et les archives ZIP, GZIP, 7Z, RAR et TAR.',choose:'Choisir les fichiers',folder:'Analyser un dossier',extract:'Extraire les archives',compress:'Compresser les fichiers',managerNote:'Choisissez un dossier à analyser. Une autorisation du navigateur est nécessaire.',clear:'Effacer la liste',noFiles:'Aucun fichier sélectionné.',progressTitle:'2. Progression',selected:'Fichiers sélectionnés',processed:'Fichiers traités',fieldRows:'Lignes de champs',methodRows:'Lignes de méthodes',ready:'Prêt. Sélectionnez des fichiers SRG.',convert:'Convertir les fichiers',resultsTitle:'3. Télécharger les résultats',empty:'Les fichiers CSV apparaîtront ici.',privacy:'Traitement local — les fichiers restent sur votre appareil.',install:'Installer l’application',remove:'Retirer',download:'Télécharger CSV',working:'Traitement',success:'Conversion terminée.',failed:'Échec de conversion',rows:'lignes',none:'Aucune ligne FD:/MD: valide trouvée.'}};
+let lang='en',selected=[],outputs=[],prompt=null;
+const tr=k=>words[lang][k]||words.en[k]||k;
+const ids={tagline:'tagline',headline:'headline',intro:'intro',chooseTitle:'chooseTitle',dropTitle:'dropTitle',dropText:'dropText',choose:'choose',folder:'folder',extract:'extract',compress:'compress',managerNote:'managerNote',clear:'clear',noFiles:'noFiles',progressTitle:'progressTitle',selected:'selected',processed:'processed',fieldRows:'fieldRows',methodRows:'methodRows',resultsTitle:'resultsTitle',privacy:'privacy',install:'install'};
+function setLang(v){lang=v;document.documentElement.lang=v;document.documentElement.dir=v==='ar'?'rtl':'ltr';for(const [id,key] of Object.entries(ids))$(id).textContent=tr(key);renderFiles();renderResults();if(!$('status').classList.contains('ok')&&!$('status').classList.contains('err'))$('status').textContent=tr('ready')}
+$('lang').onchange=e=>setLang(e.target.value);
+function status(s,k=''){$('status').textContent=s;$('status').className='status '+k}
+function renderFiles(){const box=$('filelist');if(!selected.length){box.textContent=tr('noFiles');box.className='filelist muted';return}box.className='filelist';box.innerHTML=selected.map((f,i)=>'<div class="file"><span>'+esc(f.name)+'</span><small>'+Math.ceil(f.size/1024)+' KB</small><button data-r="'+i+'">'+tr('remove')+'</button></div>').join('');box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{selected.splice(+b.dataset.r,1);refresh()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refresh(){$('total').textContent=selected.length;$('convert').disabled=!selected.length;renderFiles()}
+$('choose').onclick=()=>$('files').click();$('folder').onclick=()=>$('folderFiles').click();$('folderFiles').onchange=e=>{addFiles(e.target.files);status((lang==='ar'?'تم فحص المجلد وإضافة ':'Folder scanned; added ')+e.target.files.length);e.target.value=''};
+function addFiles(files){let added=0;for(const f of files)if(!selected.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified)){selected.push(f);added++}refresh();if(added){status(tr('ready'));$('done').textContent=0;$('fields').textContent=0;$('methods').textContent=0;$('bar').style.width='0%'}}
+$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('clear').onclick=()=>{selected=[];outputs=[];$('done').textContent=0;$('fields').textContent=0;$('methods').textContent=0;$('bar').style.width='0%';renderResults();refresh();status(tr('ready'))};
+const drop=$('drop');['dragenter','dragover','dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop')addFiles(e.dataTransfer.files)}));
+function parseSrg(text){const fields=[],methods=[],methodKeys=new Set();let skipped=0,recognized=0;for(const raw of String(text).replace(/^\uFEFF/,'').split(/\r?\n/)){const line=raw.replace(/^\uFEFF/,'').trim();if(!line||line.startsWith('#'))continue;const p=line.split(/\s+/);try{if(p[0]==='CL:'||p[0]==='PK:'){recognized++;continue}if(p[0]==='FD:'&&p.length>=3){const obf=p[1],mapped=p[2],a=obf.lastIndexOf('/'),b=mapped.lastIndexOf('/');if(a<1||b<1)throw Error('Invalid FD mapping');fields.push([mapped.slice(b+1),obf.slice(a+1),obf.slice(0,a)]);recognized++}else if(p[0]==='MD:'&&p.length>=5){const obf=p[1],mapped=p[3],a=obf.lastIndexOf('/'),b=mapped.lastIndexOf('/');if(a<1||b<1)throw Error('Invalid MD mapping');const row=[mapped.slice(b+1),obf.slice(a+1),mapped.slice(0,b)],key=JSON.stringify(row);if(!methodKeys.has(key)){methodKeys.add(key);methods.push(row)}recognized++}else skipped++}catch(e){skipped++}}return{fields,methods,skipped,recognized}} 
+async function readFileText(file){if(file&&typeof file.text==='function'){try{return await file.text()}catch(e){}}return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('File read failed'));reader.readAsText(file,'UTF-8')})}
+function csv(rows){return '\uFEFF'+rows.map(r=>r.map(v=>{v=String(v??'');return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')+'\r\n'}
+function renderResults(){const box=$('results');if(!outputs.length){box.textContent=tr('empty');box.className='muted';return}box.className='';box.innerHTML=outputs.map(o=>'<div class="result"><div><b>'+o.name+'</b><small>'+o.rows.toLocaleString()+' '+tr('rows')+'</small></div><button class="primary" data-d="'+o.name+'">'+tr('download')+'</button></div>').join('');box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const o=outputs.find(x=>x.name===b.dataset.d);const u=URL.createObjectURL(new Blob([o.content],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=o.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)})}
+// Read supported text files, unpack ZIP/GZIP, and preserve non-SRG data in CSV.
+const TEXT_EXT=/\.(srg|txt|csv|tsv|json|jsonl|ndjson|xml|html|htm|css|js|mjs|cjs|ts|jsx|tsx|java|kt|kts|py|rb|php|go|rs|c|h|cpp|hpp|cs|swift|sql|md|markdown|log|ini|cfg|conf|properties|yaml|yml|toml|gradle|mf|map|mapping|pro|sh|bat|ps1|env|dat)$/i;
+function addTextRows(name,text,rows){const lines=String(text).replace(/^\uFEFF/,'').split(/\r\n|\n|\r/);for(let n=0;n<lines.length;n++)rows.push([name,n+1,lines[n]])}
+async function decodeText(buffer){const bytes=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);if(bytes.some((b,i)=>b===0&&i<Math.min(bytes.length,4096)))throw Error('Binary or unsupported file format');const text=new TextDecoder('utf-8',{fatal:false}).decode(bytes);if(text.includes('\uFFFD')&&bytes.length>20)throw Error('File is not readable UTF-8 text');return text}
+let archiveModulePromise=null;
+async function getArchiveExtractor(){
+ if(archiveModulePromise)return archiveModulePromise;
+ archiveModulePromise=(async()=>{
+   const mod=await import('https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/libarchive.js');
+   if(!mod.Archive)throw Error('Libarchive engine did not expose Archive API');
+   mod.Archive.init({workerUrl:'https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/worker-bundle.js'});
+   return mod.Archive;
+ })();
+ try{return await archiveModulePromise}catch(e){archiveModulePromise=null;throw new Error('Could not load LibArchive WebAssembly engine. Check internet access and reload. '+(e.message||''))}
+}
+async function extractArchiveEntries(file){
+ const Archive=await getArchiveExtractor();
+ const archive=await Archive.open(file);
+ const tree=await archive.extractFiles();
+ const out=[];
+ function walk(node,prefix=''){
+   if(!node||typeof node!=='object')return;
+   if(typeof node.arrayBuffer==='function'&&typeof node.size==='number'){
+     out.push({file:node,path:prefix||node.name||file.name});return;
+   }
+   for(const [key,value] of Object.entries(node)){
+     const path=prefix?prefix+'/'+key:key;
+     if(value&&typeof value.arrayBuffer==='function')out.push({file:value,path});
+     else if(value&&typeof value==='object')walk(value,path);
+   }
+ }
+ walk(tree);
+ return out;
+}
+async function readAnyFile(file,rows,fields,methods,errors,depth=0,sourceName=''){
+ if(depth>4)throw Error('Archive nesting limit exceeded');
+ const name=sourceName||file.name||'unnamed',lower=name.toLowerCase();
+ if(/\.(7z|rar|tar|tar\.gz|tar\.bz2|tar\.xz|apk)$/i.test(lower)){
+   const entries=await extractArchiveEntries(file);
+   if(!entries.length){errors.push(name+': archive contains no extractable files');return}
+   for(const entry of entries){
+     try{await readAnyFile(entry.file,rows,fields,methods,errors,depth+1,entry.path||name)}
+     catch(e){errors.push((entry.path||name)+': '+(e.message||'could not extract'))}
+   }
+   return;
+ }
+ if(lower.endsWith('.zip')){
+   if(typeof JSZip==='undefined')throw Error('ZIP engine could not load. Connect to the internet once and reload.');
+   const zip=await JSZip.loadAsync(await file.arrayBuffer()),entries=Object.values(zip.files).filter(x=>!x.dir);
+   if(!entries.length){errors.push(name+': archive is empty');return}
+   for(const entry of entries){try{const bytes=await entry.async('uint8array'),nested={name:entry.name,arrayBuffer:async()=>bytes,size:bytes.length};await readAnyFile(nested,rows,fields,methods,errors,depth+1,entry.name)}catch(e){errors.push(entry.name+': '+(e.message||'could not extract'))}}
+   return;
+ }
+ if(lower.endsWith('.gz')){
+   if(typeof DecompressionStream==='undefined')throw Error('GZIP decompression is not supported by this browser');
+   const raw=await file.arrayBuffer(),stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')),bytes=new Uint8Array(await new Response(stream).arrayBuffer()),innerName=name.replace(/\.gz$/i,'');
+   const nested={name:innerName,arrayBuffer:async()=>bytes,size:bytes.length};await readAnyFile(nested,rows,fields,methods,errors,depth+1,innerName);return;
+ }
+ if(!TEXT_EXT.test(name))throw Error('Unsupported file type. Supported: text/data files and ZIP, GZIP, 7Z, RAR, TAR archives');
+ const text=await decodeText(await file.arrayBuffer());if(!text.length)throw Error('The file is empty');
+ const parsed=parseSrg(text),hasMappings=/^\s*(FD:|MD:|CL:|PK:)\s/m.test(text);
+ if(hasMappings){fields.push(...parsed.fields);methods.push(...parsed.methods);if(!parsed.recognized)errors.push(name+': no valid SRG mapping records')}
+ else addTextRows(name,text,rows);
+}
+
+async function archiveToZip(file,zip,path='',depth=0){
+ if(depth>5)throw Error('Nested archive limit reached');
+ const name=path||file.name||'file';
+ if(/\\.zip$/i.test(name)){
+  const z=await JSZip.loadAsync(await file.arrayBuffer());
+  for(const entry of Object.values(z.files)){if(entry.dir)continue;const bytes=await entry.async('uint8array');const nested={name:entry.name,arrayBuffer:async()=>bytes,size:bytes.length};await archiveToZip(nested,zip,entry.name,depth+1)}
+  return;
+ }
+ if(/\\.gz$/i.test(name)){
+  if(typeof DecompressionStream==='undefined')throw Error('GZIP not supported in this browser');
+  const stream=new Blob([await file.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes=new Uint8Array(await new Response(stream).arrayBuffer()),inner=name.replace(/\\.gz$/i,'');
+  await archiveToZip({name:inner,arrayBuffer:async()=>bytes,size:bytes.length},zip,inner,depth+1);return;
+ }
+ if(/\\.(7z|rar|tar|apk|tar\\.bz2|tar\\.xz)$/i.test(name)){
+  const entries=await extractArchiveEntries(file);
+  if(!entries.length)throw Error('No entries found in '+name);
+  for(const e of entries)await archiveToZip(e.file,zip,e.path||name,depth+1);
+  return;
+ }
+ zip.file(name,await file.arrayBuffer());
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('extract').onclick=async()=>{
+ if(!selected.length){status(lang==='ar'?'اختر أرشيفاً أولاً':'Select archive files first','err');return}
+ const zip=new JSZip();let count=0,errors=[];
+ $('extract').disabled=true;$('compress').disabled=true;
+ try{
+  for(const f of selected){status((lang==='ar'?'جارٍ فك الضغط: ':'Extracting: ')+f.name);
+   try{await archiveToZip(f,zip,f.webkitRelativePath||f.name);count++}catch(e){errors.push(f.name+': '+(e.message||'failed'))}
+  }
+  if(!Object.keys(zip.files).length)throw Error(errors.join(' | ')||'No files extracted');
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}});
+  downloadBlob(blob,'extracted_files.zip');
+  status((lang==='ar'?'تم تجهيز ':'Created ')+Object.keys(zip.files).length+' '+(lang==='ar'?'ملفاً داخل extracted_files.zip':'files in extracted_files.zip')+(errors.length?' · '+errors.join(' | '):''),'ok');
+ }catch(e){status((lang==='ar'?'فشل فك الضغط: ':'Extraction failed: ')+(e.message||e),'err')}
+ finally{$('extract').disabled=false;$('compress').disabled=false}
+};
+$('compress').onclick=async()=>{
+ if(!selected.length){status(lang==='ar'?'اختر الملفات أولاً':'Select files first','err');return}
+ const zip=new JSZip();for(const f of selected)zip.file(f.webkitRelativePath||f.name,f);
+ $('compress').disabled=true;$('extract').disabled=true;
+ try{const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},p=>status((lang==='ar'?'جارٍ الضغط: ':'Compressing: ')+Math.round(p.percent)+'%'));
+ downloadBlob(blob,'compressed_files.zip');status(lang==='ar'?'تم إنشاء compressed_files.zip بنجاح':'Created compressed_files.zip successfully','ok')}
+ catch(e){status((lang==='ar'?'فشل الضغط: ':'Compression failed: ')+(e.message||e),'err')}
+ finally{$('compress').disabled=false;$('extract').disabled=false}
+};
+
+$('convert').onclick=async()=>{
+ if(!selected.length)return;
+ outputs=[];renderResults();let f=[],m=[],dataRows=[],done=0,readErrors=[];
+ $('done').textContent=0;$('fields').textContent=0;$('methods').textContent=0;$('bar').style.width='0%';$('convert').disabled=true;
+ try{for(const file of selected){status(tr('working')+': '+file.name);try{await readAnyFile(file,dataRows,f,m,readErrors)}catch(e){readErrors.push(file.name+': '+(e&&e.message?e.message:'could not read file'))}done++;$('done').textContent=done;$('bar').style.width=(done/selected.length*100)+'%';await new Promise(resolve=>setTimeout(resolve,0))}}
+ finally{$('convert').disabled=false}
+ if(!f.length&&!m.length&&!dataRows.length){status(tr('failed')+'. '+(readErrors.length?readErrors.join(' | '):tr('none')),'err')}
+ else{
+   if(f.length)outputs.push({name:'fields_map.csv',rows:f.length,content:csv(f)});
+   if(m.length)outputs.push({name:'methods_map.csv',rows:m.length,content:csv(m)});
+   if(dataRows.length)outputs.push({name:'file_contents.csv',rows:dataRows.length,content:csv([['file_name','line_number','content'],...dataRows])});
+   $('fields').textContent=f.length;$('methods').textContent=m.length;renderResults();status(tr('success')+' '+(readErrors.length?(' · '+readErrors.join(' | ')):''),'ok');
+ }
+};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(prompt){prompt.prompt();await prompt.userChoice;prompt=null;$('install').hidden=true}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{}));
+setLang('en');
+})();
+</script></body></html>
