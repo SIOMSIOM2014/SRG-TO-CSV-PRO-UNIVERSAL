@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'srg-to-csv-pro-universal-v2';
+const CACHE_NAME = 'srg-to-csv-pro-universal-v3';
 const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -10,6 +10,21 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put('./index.html', fresh.clone()).catch(() => {});
+        }
+        return fresh;
+      } catch (error) {
+        return (await caches.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;
@@ -21,7 +36,6 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
-      if (request.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
       return Response.error();
     }
   })());
