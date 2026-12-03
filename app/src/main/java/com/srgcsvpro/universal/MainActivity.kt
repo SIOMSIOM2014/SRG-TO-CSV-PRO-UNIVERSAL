@@ -271,7 +271,8 @@ class MainActivity : Activity() {
         var count = 0
         Archive(file).use { rar ->
             for (header: FileHeader in rar.fileHeaders) {
-                if (header.isDirectory || header.isSymbolicLink) continue
+                // junrar's FileHeader does not expose isSymbolicLink; paths are validated before writing.
+                if (header.isDirectory) continue
                 val out = createSafeTarget(destination, header.fileNameString, false) ?: continue
                 contentResolver.openOutputStream(out.uri, "w")!!.use { output -> rar.extractFile(header, output) }
                 count++
